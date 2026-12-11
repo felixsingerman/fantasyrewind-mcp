@@ -161,4 +161,22 @@ describe("README text", () => {
   it("names no price", () => {
     expect(readme).not.toMatch(/\$\d/);
   });
+
+  it("says in the intro that it works for any Yahoo, ESPN or Sleeper league, with ESPN's eight seasons and no 'full history'", () => {
+    const intro = readme.slice(0, readme.indexOf("## Connect by URL (hosted)"));
+    expect(intro).toMatch(/any Yahoo, ESPN or Sleeper league/);
+    expect(intro).toMatch(/Yahoo and Sleeper bring every season linked to the league, ESPN up to the last eight/);
+    expect(readme).not.toMatch(/full history|whole history/i);
+  });
+
+  it("puts the plan of each in-season tool in its table row: Pro for rules, score stats and the playoff picture, Premium for the rest", () => {
+    const PRO_ONLY = ["get_league_rules", "get_score_stats", "get_playoff_picture"];
+    const section = readme.slice(readme.indexOf("In season:"), readme.indexOf("## Plans"));
+    for (const tool of IN_SEASON_TOOLS) {
+      const row = section.split("\n").find((line) => line.startsWith(`| \`${tool}\``));
+      expect(row, tool).toBeDefined();
+      expect(row, tool).toMatch(PRO_ONLY.includes(tool) ? /\| Pro \|/ : /\| Premium \|/);
+    }
+    expect(readme).toMatch(/Pro\s+also covers the league rules, score stats and playoff picture/);
+  });
 });
