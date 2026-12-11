@@ -1,27 +1,111 @@
-# @fantasyrewind/mcp
+# FantasyRewind MCP
 
 Ask an AI assistant anything about your own fantasy football leagues, on your own FantasyRewind key:
-history, standings, matchups, rosters, trades, FAAB, records, drafts. Read-only.
+history, standings, matchups, rosters, trades, FAAB, records, drafts, and in season lineups, free agents
+and the playoff picture. Read-only.
 
-This package is a small stdio relay to the hosted FantasyRewind MCP server at
-`https://api.fantasyrewind.ai/mcp`. It has no dependencies and does no fantasy logic of its own: it reads
-one JSON-RPC message per line on stdin, sends each to the hosted server with your key, and writes each
-answer as one line on stdout. New tools and prompts appear on the hosted server and show up here with no
-package update.
+The hosted server is at `https://api.fantasyrewind.ai/mcp`. More on the site: https://fantasyrewind.ai/mcp
 
-## Do you need this?
+Listed on the official MCP Registry as `ai.fantasyrewind/fantasyrewind`.
 
-Most people do not. The hosted server speaks Streamable HTTP, so any client that can connect by URL can
-use it directly (see "Connect by URL" below). Clients that sign in with OAuth (such as claude.ai and
-ChatGPT) use the same URL and need no key and no package, where FantasyRewind's sign-in is available.
+## Connect by URL (hosted)
 
-Use this package when your client can only launch a local command, such as Claude Desktop.
+The hosted server speaks Streamable HTTP, so any client that can connect to a URL uses it directly, with
+no package to install. Send your key as `Authorization: Bearer YOUR_FANTASYREWIND_KEY`.
 
-## Get a key
+You need two things: a key from Settings, AI assistants (https://fantasyrewind.ai/settings?section=assistants)
+and a paid plan (Pro, Premium or the Season Pass, see "Plans" below). A key reads only your own leagues.
 
-Settings, AI assistants: https://fantasyrewind.ai/settings?section=assistants. A key reads only your own
-leagues. The hosted server needs a paid plan (Pro or the Season Pass); without one, a tool call answers
-with a message that says so.
+**Claude Code**
+
+```bash
+claude mcp add --transport http fantasyrewind https://api.fantasyrewind.ai/mcp --header "Authorization: Bearer YOUR_FANTASYREWIND_KEY"
+```
+
+Run `/mcp` inside Claude Code to check that `fantasyrewind` is connected.
+
+**Cursor** (`.cursor/mcp.json`, or `~/.cursor/mcp.json` to keep the key out of a project)
+
+```json
+{
+  "mcpServers": {
+    "fantasyrewind": {
+      "url": "https://api.fantasyrewind.ai/mcp",
+      "headers": { "Authorization": "Bearer YOUR_FANTASYREWIND_KEY" }
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`): asks for the key when the server starts, so it is never written in the
+file.
+
+```json
+{
+  "inputs": [{ "type": "promptString", "id": "fantasyrewind-key", "description": "FantasyRewind key", "password": true }],
+  "servers": {
+    "fantasyrewind": {
+      "type": "http",
+      "url": "https://api.fantasyrewind.ai/mcp",
+      "headers": { "Authorization": "Bearer ${input:fantasyrewind-key}" }
+    }
+  }
+}
+```
+
+Any other client that supports remote MCP servers over Streamable HTTP with custom headers works the same
+way: URL `https://api.fantasyrewind.ai/mcp`, header `Authorization: Bearer YOUR_FANTASYREWIND_KEY`.
+
+**Claude Desktop**: coming soon, see "Claude Desktop (coming soon)" below.
+
+**ChatGPT and Claude on the web**: coming soon (OAuth). They will use the same URL and need no key and no
+package.
+
+## Try it
+
+> Who has the best all-time record in my league?
+
+The assistant lists your leagues, then asks for the standings across every season.
+
+## Tools
+
+The server has 20 read-only tools. Your assistant picks the right one from your question.
+
+History (Pro, Premium and Season Pass):
+
+| Tool | What it gives |
+|---|---|
+| `list_my_leagues` | The leagues on your account |
+| `get_league_overview` | A league at a glance |
+| `get_standings` | Standings, including median and all-play records |
+| `get_matchups` | Matchups and scores |
+| `get_roster` | A team's roster |
+| `get_transactions` | Trades, adds and drops, with a trade value summary |
+| `get_head_to_head` | The record between two teams |
+| `get_records` | League records |
+| `get_player` | A player |
+| `get_draft` | Draft results |
+
+In season (Premium and the Season Pass):
+
+| Tool | What it gives |
+|---|---|
+| `get_league_rules` | The league's rules and settings |
+| `get_score_stats` | Scoring stats |
+| `get_free_agents` | Free agents |
+| `lookup_players` | Player lookup |
+| `get_league_rosters` | Every team's roster |
+| `get_faab_market` | The FAAB market |
+| `check_lineup` | A lineup check |
+| `get_playoff_picture` | The playoff picture |
+| `get_defense_streaming` | Defense streaming options |
+| `get_depth_by_usage` | Depth by usage |
+
+## Plans
+
+The hosted server needs a paid plan. Pro, Premium and the Season Pass include the history tools. The
+in-season tools need Premium or the Season Pass. Without a plan, a tool call answers with a message that
+says so.
 
 ## Privacy
 
@@ -30,12 +114,14 @@ assistant can look at your leagues and cannot change anything in them. Nothing l
 the messages your assistant sends to FantasyRewind, and the key is sent only in the `Authorization` header
 of those requests (over https).
 
-## Install (npm, on your machine)
+## Claude Desktop (coming soon)
 
-Your MCP client starts the relay with `npx -y @fantasyrewind/mcp` and it reads the key from the
-`FANTASYREWIND_API_KEY` environment variable. Needs Node 20 or later.
+Not available yet. Claude Desktop starts local commands rather than connecting by URL, so it will use the
+stdio relay in the npm package `@fantasyrewind/mcp`. That package is not published yet, so
+`npx -y @fantasyrewind/mcp` does not work today. Use one of the URL setups above in a client that
+supports them.
 
-**Claude Desktop** (`claude_desktop_config.json`)
+Once the package is out, this is the config (`claude_desktop_config.json`):
 
 ```json
 {
@@ -49,68 +135,16 @@ Your MCP client starts the relay with `npx -y @fantasyrewind/mcp` and it reads t
 }
 ```
 
-**Claude Code**
-
-```bash
-claude mcp add fantasyrewind -e FANTASYREWIND_API_KEY=YOUR_FANTASYREWIND_KEY -- npx -y @fantasyrewind/mcp
-```
-
-**Cursor** (`.cursor/mcp.json`): the same `mcpServers` block as Claude Desktop.
-
-**VS Code** (`.vscode/mcp.json`): asks for the key when the server starts, so it is never written in the
-file.
-
-```json
-{
-  "inputs": [{ "type": "promptString", "id": "fantasyrewind-key", "description": "FantasyRewind key", "password": true }],
-  "servers": {
-    "fantasyrewind": {
-      "command": "npx",
-      "args": ["-y", "@fantasyrewind/mcp"],
-      "env": { "FANTASYREWIND_API_KEY": "${input:fantasyrewind-key}" }
-    }
-  }
-}
-```
-
-Any other client that launches a command works the same way: command `npx`, arguments
+Any other client that can only launch a command will work the same way: command `npx`, arguments
 `-y @fantasyrewind/mcp`, environment `FANTASYREWIND_API_KEY`. On Windows, a client that cannot run `npx`
-directly uses command `cmd` with arguments `/c npx -y @fantasyrewind/mcp`.
-
-Without a key the relay still starts and lists no tools; its `initialize` answer tells the assistant to set
-`FANTASYREWIND_API_KEY`.
-
-## Connect by URL (no package)
-
-The hosted server is at `https://api.fantasyrewind.ai/mcp` (Streamable HTTP, no session, one JSON-RPC
-message per POST). Send your key as `Authorization: Bearer YOUR_FANTASYREWIND_KEY`.
-
-**Claude Code**
-
-```bash
-claude mcp add --transport http fantasyrewind https://api.fantasyrewind.ai/mcp --header "Authorization: Bearer YOUR_FANTASYREWIND_KEY"
-```
-
-**Cursor** (`.cursor/mcp.json`)
-
-```json
-{
-  "mcpServers": {
-    "fantasyrewind": {
-      "url": "https://api.fantasyrewind.ai/mcp",
-      "headers": { "Authorization": "Bearer YOUR_FANTASYREWIND_KEY" }
-    }
-  }
-}
-```
-
-## Try it
-
-> Who has the best all-time record in my league?
-
-The assistant lists your leagues, then asks for the standings across every season.
+directly will use command `cmd` with arguments `/c npx -y @fantasyrewind/mcp`. It needs Node 20 or later.
 
 ## How the relay behaves
+
+The relay in this repository is a small stdio program with no dependencies. It does no fantasy logic of
+its own: it reads one JSON-RPC message per line on stdin, sends each to the hosted server with your key,
+and writes each answer as one line on stdout. New tools and prompts appear on the hosted server and show up
+in the relay with no package update.
 
 - Each line on stdin is one JSON-RPC message. A line that is not JSON is answered with a `-32700` error and
   a JSON array (a batch) with `-32600`: the hosted server takes one message per request.
@@ -119,6 +153,8 @@ The assistant lists your leagues, then asks for the standings across every seaso
   error that names the problem. The key is never in it.
 - When your input closes, the relay waits for the requests still running, then exits.
 - stdout carries only protocol. Everything else goes to stderr, and never the key.
+- Without a key the relay still starts and lists no tools; its `initialize` answer tells the assistant to
+  set `FANTASYREWIND_API_KEY`.
 
 ## Settings
 
@@ -131,8 +167,8 @@ Those are the only variables the relay reads.
 
 ## Keep your key safe
 
-- Pass the key through your client's environment or secret store. Do not commit an MCP config that
-  contains it.
+- Do not commit an MCP config that contains the key. Put it in a user-level config, or use VS Code's
+  prompt as shown above.
 - If a key leaks, revoke it and make a new one under Settings, AI assistants.
 
 ## Development

@@ -75,6 +75,13 @@ describe("package.json", () => {
     for (const [name, range] of Object.entries(pkg.devDependencies)) expect(range, name).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it("has a glama.json at the repo root in Glama's format", () => {
+    expect(read("glama.json")).toEqual({
+      $schema: "https://glama.ai/mcp/schemas/server.json",
+      maintainers: ["felixsingerman"],
+    });
+  });
+
   it("ships a LICENSE that is MIT", () => {
     const text = readFileSync(fileURLToPath(new URL("../../LICENSE", import.meta.url)), "utf8");
     expect(text).toMatch(/^MIT License/);

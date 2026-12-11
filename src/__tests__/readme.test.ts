@@ -2,17 +2,62 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-// The README's config blocks are what users paste: they must parse, name the right command, and carry
-// placeholders, never a key.
+// The README's config blocks are what users paste: they must parse, name the right URL or command, and
+// carry placeholders, never a key. The hosted URL setup comes first; the npm relay is marked not yet
+// available until the package is published.
 
 const readme = readFileSync(fileURLToPath(new URL("../../README.md", import.meta.url)), "utf8");
 const blocks = (lang: string): string[] => [...readme.matchAll(new RegExp("```" + lang + "\\n([\\s\\S]*?)```", "g"))].map((m) => m[1]);
+
+const HISTORY_TOOLS = [
+  "list_my_leagues",
+  "get_league_overview",
+  "get_standings",
+  "get_matchups",
+  "get_roster",
+  "get_transactions",
+  "get_head_to_head",
+  "get_records",
+  "get_player",
+  "get_draft",
+];
+const IN_SEASON_TOOLS = [
+  "get_league_rules",
+  "get_score_stats",
+  "get_free_agents",
+  "lookup_players",
+  "get_league_rosters",
+  "get_faab_market",
+  "check_lineup",
+  "get_playoff_picture",
+  "get_defense_streaming",
+  "get_depth_by_usage",
+];
 
 describe("README config blocks", () => {
   const configs = blocks("json").map((b) => JSON.parse(b) as Record<string, any>);
 
   it("every json block parses", () => {
     expect(configs).toHaveLength(3);
+  });
+
+  it("the Cursor block points at the hosted server with a Bearer header", () => {
+    const cursor = configs.find((c) => c.mcpServers?.fantasyrewind?.url);
+    expect(cursor?.mcpServers.fantasyrewind).toEqual({
+      url: "https://api.fantasyrewind.ai/mcp",
+      headers: { Authorization: "Bearer YOUR_FANTASYREWIND_KEY" },
+    });
+  });
+
+  it("the VS Code block is an http server that asks for the key as a password", () => {
+    const vscode = configs.find((c) => c.servers?.fantasyrewind);
+    expect(vscode?.inputs).toEqual([expect.objectContaining({ type: "promptString", password: true })]);
+    const id = vscode?.inputs[0].id;
+    expect(vscode?.servers.fantasyrewind).toEqual({
+      type: "http",
+      url: "https://api.fantasyrewind.ai/mcp",
+      headers: { Authorization: `Bearer \${input:${id}}` },
+    });
   });
 
   it("the Claude Desktop block launches npx -y @fantasyrewind/mcp with the key in env", () => {
@@ -24,29 +69,37 @@ describe("README config blocks", () => {
     });
   });
 
-  it("the VS Code block asks for the key as a password and passes it through env", () => {
-    const vscode = configs.find((c) => c.servers?.fantasyrewind?.command === "npx");
-    expect(vscode?.inputs).toEqual([expect.objectContaining({ type: "promptString", password: true })]);
-    const id = vscode?.inputs[0].id;
-    expect(vscode?.servers.fantasyrewind).toEqual({
-      command: "npx",
-      args: ["-y", "@fantasyrewind/mcp"],
-      env: { FANTASYREWIND_API_KEY: `\${input:${id}}` },
-    });
+  it("the only claude mcp add command is the by-URL one with a Bearer header", () => {
+    const adds = blocks("bash").flatMap((b) => b.split("\n")).filter((line) => line.includes("claude mcp add"));
+    expect(adds).toEqual([
+      'claude mcp add --transport http fantasyrewind https://api.fantasyrewind.ai/mcp --header "Authorization: Bearer YOUR_FANTASYREWIND_KEY"',
+    ]);
+  });
+});
+
+describe("README structure", () => {
+  const headings = [...readme.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+
+  it("the first setup section is Connect by URL (hosted)", () => {
+    expect(headings[0]).toBe("Connect by URL (hosted)");
   });
 
-  it("the by-URL Cursor block points at the hosted server", () => {
-    const url = configs.find((c) => c.mcpServers?.fantasyrewind?.url);
-    expect(url?.mcpServers.fantasyrewind).toEqual({
-      url: "https://api.fantasyrewind.ai/mcp",
-      headers: { Authorization: "Bearer YOUR_FANTASYREWIND_KEY" },
-    });
+  it("the Claude Desktop npm relay comes after it and is marked coming soon", () => {
+    const desktop = headings.findIndex((h) => /Claude Desktop/.test(h));
+    expect(desktop).toBeGreaterThan(0);
+    expect(headings[desktop]).toMatch(/coming soon/i);
+    const section = readme.slice(readme.indexOf(`## ${headings[desktop]}`));
+    expect(section).toMatch(/not published yet/i);
+    expect(section.indexOf("npx -y @fantasyrewind/mcp")).toBeGreaterThan(-1);
   });
 
-  it("the Claude Code commands name the package and the key variable", () => {
-    const bash = blocks("bash").join("\n");
-    expect(bash).toContain("claude mcp add fantasyrewind -e FANTASYREWIND_API_KEY=YOUR_FANTASYREWIND_KEY -- npx -y @fantasyrewind/mcp");
-    expect(bash).toContain("claude mcp add --transport http fantasyrewind https://api.fantasyrewind.ai/mcp");
+  it("the by-URL section does not tell anyone to run the unpublished package", () => {
+    const urlSection = readme.slice(readme.indexOf("## Connect by URL (hosted)"), readme.indexOf("## Try it"));
+    expect(urlSection).not.toContain("npx");
+  });
+
+  it("says ChatGPT and Claude on the web are coming soon with OAuth", () => {
+    expect(readme).toMatch(/ChatGPT and Claude on the web\*\*: coming soon \(OAuth\)/);
   });
 });
 
@@ -56,12 +109,39 @@ describe("README text", () => {
     expect(readme).toContain("YOUR_FANTASYREWIND_KEY");
   });
 
+  it("every Bearer value is a placeholder or a VS Code input prompt", () => {
+    const bearers = [...readme.matchAll(/Bearer ([A-Za-z0-9_${}:-]+)/g)].map((m) => m[1]);
+    expect(bearers.length).toBeGreaterThan(0);
+    for (const value of bearers) expect(value).toMatch(/^(YOUR_FANTASYREWIND_KEY|\$\{input:[a-z-]+\})$/);
+  });
+
+  it("names the hosted URL only as the https api host", () => {
+    const urls = new Set([...readme.matchAll(/https:\/\/api\.fantasyrewind\.ai[^\s`"'),]*/g)].map((m) => m[0].replace(/\.$/, "")));
+    expect([...urls]).toEqual(["https://api.fantasyrewind.ai/mcp"]);
+  });
+
   it("states the privacy line, read-only, paid plans and where to get a key", () => {
-    expect(readme).toMatch(/team names/i);
+    expect(readme).toMatch(/team names, never a manager's real name, nickname or e-mail address/i);
     expect(readme).toMatch(/read-only/i);
     expect(readme).toMatch(/paid plan/i);
     expect(readme).toContain("https://fantasyrewind.ai/settings?section=assistants");
-    expect(readme).toContain("https://api.fantasyrewind.ai/mcp");
+  });
+
+  it("names the plans that unlock history and in-season tools", () => {
+    expect(readme).toMatch(/Pro, Premium and the Season Pass include the history tools/);
+    expect(readme).toMatch(/in-season tools need Premium or the Season Pass/);
+  });
+
+  it("lists exactly the 20 tools, history then in season", () => {
+    const named = [...readme.matchAll(/`((?:get|list|lookup|check)_[a-z_]+)`/g)].map((m) => m[1]);
+    expect(named).toEqual([...HISTORY_TOOLS, ...IN_SEASON_TOOLS]);
+    expect(new Set(named).size).toBe(20);
+    expect(readme).toMatch(/20 read-only tools/);
+  });
+
+  it("links the website and names the official MCP Registry entry", () => {
+    expect(readme).toContain("https://fantasyrewind.ai/mcp");
+    expect(readme).toMatch(/Listed on the official MCP Registry as `ai\.fantasyrewind\/fantasyrewind`/);
   });
 
   it("names Claude Desktop, Claude Code, Cursor and VS Code", () => {
