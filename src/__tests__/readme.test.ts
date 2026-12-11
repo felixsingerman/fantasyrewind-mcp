@@ -169,6 +169,11 @@ describe("README text", () => {
     expect(readme).not.toMatch(/full history|whole history/i);
   });
 
+  it("labels the history section \"Every season you import\", not a bare \"Every season\" (ESPN brings up to eight)", () => {
+    expect(readme).toContain("**Every season you import.**");
+    expect(readme).not.toMatch(/\*\*Every season\.\*\*/);
+  });
+
   it("puts the plan of each in-season tool in its table row: Pro for rules, score stats and the playoff picture, Premium for the rest", () => {
     const PRO_ONLY = ["get_league_rules", "get_score_stats", "get_playoff_picture"];
     const section = readme.slice(readme.indexOf("In season:"), readme.indexOf("## Plans"));

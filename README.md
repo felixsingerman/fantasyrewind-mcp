@@ -7,9 +7,9 @@ from the league's own data.
 it brings in: Yahoo and Sleeper bring every season linked to the league, ESPN up to the last eight. One key
 reads every league on your account.
 
-**Every season.** Standings for each season and all time (with median and all-play records), every matchup
-and lineup, every add, drop, trade and winning FAAB bid, every draft pick and what it scored, head-to-head
-between any two teams, and the record book.
+**Every season you import.** Standings for each season and all time (with median and all-play records), every
+matchup and lineup, every add, drop, trade and winning FAAB bid, every draft pick and what it scored,
+head-to-head between any two teams, and the record book.
 
 **This season.** Free agents and when waivers clear, every team's needs and FAAB left, how your league
 actually bids, lineup problems such as a player stuck in an IR slot, playoff odds and magic numbers,
