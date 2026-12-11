@@ -1,0 +1,49 @@
+{
+  "name": "@fantasyrewind/mcp",
+  "version": "0.1.0",
+  "mcpName": "ai.fantasyrewind/fantasyrewind",
+  "description": "MCP stdio relay to the hosted FantasyRewind server: ask an AI assistant about your own fantasy leagues. Read-only, runs on your own FantasyRewind key.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "fantasy football",
+    "fantasy sports",
+    "yahoo fantasy",
+    "fantasyrewind"
+  ],
+  "homepage": "https://fantasyrewind.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/felixsingerman/fantasyrewind-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/felixsingerman/fantasyrewind-mcp/issues"
+  },
+  "license": "MIT",
+  "author": "FantasyRewind (https://fantasyrewind.ai)",
+  "type": "module",
+  "bin": {
+    "fantasyrewind-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "server.json",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsup": "9.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

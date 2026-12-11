@@ -1,0 +1,47 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.fantasyrewind/fantasyrewind",
+  "title": "FantasyRewind",
+  "description": "Ask about your own fantasy league: history, standings, matchups, trades, FAAB, drafts. Read-only.",
+  "websiteUrl": "https://fantasyrewind.ai",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@fantasyrewind/mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "FANTASYREWIND_API_KEY",
+          "description": "Your FantasyRewind key (Settings > AI assistants: https://fantasyrewind.ai/settings?section=assistants; Pro or Season Pass).",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.fantasyrewind.ai/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Your FantasyRewind key as a Bearer token (Settings > AI assistants; Pro or Season Pass).",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {fantasyrewind_key}",
+          "variables": {
+            "fantasyrewind_key": {
+              "description": "Your FantasyRewind key (frk_...)",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
