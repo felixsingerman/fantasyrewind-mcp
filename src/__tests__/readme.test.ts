@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 // The README's config blocks are what users paste: they must parse, name the right URL or command, and
-// carry placeholders, never a key. The hosted URL setup comes first; the npm relay is marked not yet
-// available until the package is published.
+// carry placeholders, never a key. The hosted URL setup comes first; the npm relay (published as
+// @fantasyrewind/mcp) is the Claude Desktop and stdio section after it.
 
 const readme = readFileSync(fileURLToPath(new URL("../../README.md", import.meta.url)), "utf8");
 const blocks = (lang: string): string[] => [...readme.matchAll(new RegExp("```" + lang + "\\n([\\s\\S]*?)```", "g"))].map((m) => m[1]);
@@ -84,18 +84,28 @@ describe("README structure", () => {
     expect(headings[0]).toBe("Connect by URL (hosted)");
   });
 
-  it("the Claude Desktop npm relay comes after it and is marked coming soon", () => {
+  it("the Claude Desktop section comes after it and shows the npx command and the env var", () => {
     const desktop = headings.findIndex((h) => /Claude Desktop/.test(h));
     expect(desktop).toBeGreaterThan(0);
-    expect(headings[desktop]).toMatch(/coming soon/i);
-    const section = readme.slice(readme.indexOf(`## ${headings[desktop]}`));
-    expect(section).toMatch(/not published yet/i);
-    expect(section.indexOf("npx -y @fantasyrewind/mcp")).toBeGreaterThan(-1);
+    expect(headings[desktop]).not.toMatch(/coming soon/i);
+    const start = readme.indexOf(`## ${headings[desktop]}`);
+    const next = headings[desktop + 1];
+    const section = readme.slice(start, next ? readme.indexOf(`## ${next}`) : undefined);
+    expect(section).toContain("npx -y @fantasyrewind/mcp");
+    expect(section).toContain("FANTASYREWIND_API_KEY");
+    expect(section).not.toMatch(/not published|not available yet|does not work today|coming soon/i);
+    expect(section).not.toMatch(/frk_[A-Za-z0-9]{6,}/);
+    expect(section).toContain("YOUR_FANTASYREWIND_KEY");
   });
 
-  it("the by-URL section does not tell anyone to run the unpublished package", () => {
+  it("the whole README no longer says the package is unpublished", () => {
+    expect(readme).not.toMatch(/not published yet|does not work today|once the package is out/i);
+  });
+
+  it("the by-URL section does not duplicate the npx setup and points to the Claude Desktop section", () => {
     const urlSection = readme.slice(readme.indexOf("## Connect by URL (hosted)"), readme.indexOf("## Try it"));
     expect(urlSection).not.toContain("npx");
+    expect(urlSection).toContain("Claude Desktop and other stdio clients");
   });
 
   it("says ChatGPT and Claude on the web are coming soon with OAuth", () => {

@@ -56,7 +56,7 @@ file.
 Any other client that supports remote MCP servers over Streamable HTTP with custom headers works the same
 way: URL `https://api.fantasyrewind.ai/mcp`, header `Authorization: Bearer YOUR_FANTASYREWIND_KEY`.
 
-**Claude Desktop**: coming soon, see "Claude Desktop (coming soon)" below.
+**Claude Desktop**: it starts local commands rather than connecting by URL, so it uses the npm package. See "Claude Desktop and other stdio clients" below.
 
 **ChatGPT and Claude on the web**: coming soon (OAuth). They will use the same URL and need no key and no
 package.
@@ -114,14 +114,11 @@ assistant can look at your leagues and cannot change anything in them. Nothing l
 the messages your assistant sends to FantasyRewind, and the key is sent only in the `Authorization` header
 of those requests (over https).
 
-## Claude Desktop (coming soon)
+## Claude Desktop and other stdio clients
 
-Not available yet. Claude Desktop starts local commands rather than connecting by URL, so it will use the
-stdio relay in the npm package `@fantasyrewind/mcp`. That package is not published yet, so
-`npx -y @fantasyrewind/mcp` does not work today. Use one of the URL setups above in a client that
-supports them.
-
-Once the package is out, this is the config (`claude_desktop_config.json`):
+Claude Desktop starts local commands rather than connecting by URL, so it uses the stdio relay in the npm
+package `@fantasyrewind/mcp`. Add this to `claude_desktop_config.json` (Settings, Developer, Edit Config),
+put your key in `FANTASYREWIND_API_KEY`, and restart Claude Desktop:
 
 ```json
 {
@@ -135,9 +132,10 @@ Once the package is out, this is the config (`claude_desktop_config.json`):
 }
 ```
 
-Any other client that can only launch a command will work the same way: command `npx`, arguments
+Any other client that can only launch a command works the same way: command `npx`, arguments
 `-y @fantasyrewind/mcp`, environment `FANTASYREWIND_API_KEY`. On Windows, a client that cannot run `npx`
-directly will use command `cmd` with arguments `/c npx -y @fantasyrewind/mcp`. It needs Node 20 or later.
+directly uses command `cmd` with arguments `/c npx -y @fantasyrewind/mcp`. It needs Node 20 or later. You
+need the same key and paid plan as for the URL setups above.
 
 ## How the relay behaves
 
