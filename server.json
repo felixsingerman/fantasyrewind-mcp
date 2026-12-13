@@ -14,7 +14,7 @@
       "environmentVariables": [
         {
           "name": "FANTASYREWIND_API_KEY",
-          "description": "Your FantasyRewind key (Settings > AI assistants: https://fantasyrewind.ai/settings?section=assistants; Pro or Season Pass).",
+          "description": "Your FantasyRewind key (Settings > AI assistants: https://fantasyrewind.ai/settings?section=assistants; Pro, Premium or the Season Pass).",
           "isRequired": true,
           "isSecret": true,
           "format": "string"
@@ -29,7 +29,7 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Your FantasyRewind key as a Bearer token (Settings > AI assistants; Pro or Season Pass).",
+          "description": "Your FantasyRewind key as a Bearer token (Settings > AI assistants; Pro, Premium or the Season Pass).",
           "isRequired": true,
           "isSecret": true,
           "value": "Bearer {fantasyrewind_key}",
