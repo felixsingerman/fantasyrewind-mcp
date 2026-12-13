@@ -1,6 +1,6 @@
 {
   "name": "@fantasyrewind/mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "mcpName": "ai.fantasyrewind/fantasyrewind",
   "description": "Ask Claude Desktop or any stdio MCP client about your Yahoo, ESPN or Sleeper fantasy football league: every season you import, and this season. Read-only relay to the hosted FantasyRewind server.",
   "keywords": [

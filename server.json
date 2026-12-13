@@ -4,12 +4,12 @@
   "title": "FantasyRewind",
   "description": "Ask about any Yahoo, ESPN or Sleeper fantasy football league: every season imported, and this week.",
   "websiteUrl": "https://fantasyrewind.ai",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@fantasyrewind/mcp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         {

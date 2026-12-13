@@ -16,7 +16,7 @@ describe("version sync", () => {
     expect(serverJson.packages).toHaveLength(1);
     expect(serverJson.packages[0].version).toBe(pkg.version);
     expect(VERSION).toBe(pkg.version);
-    expect(pkg.version).toBe("0.1.0");
+    expect(pkg.version).toBe("0.1.1");
   });
 
   it("server.json names the npm package and the mcpName the registry checks", () => {
