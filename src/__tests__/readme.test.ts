@@ -108,8 +108,26 @@ describe("README structure", () => {
     expect(urlSection).toContain("Claude Desktop and other stdio clients");
   });
 
-  it("says ChatGPT and Claude on the web are coming soon with OAuth", () => {
-    expect(readme).toMatch(/ChatGPT and Claude on the web\*\*: coming soon \(OAuth\)/);
+  // Felix confirmed Claude on the web end to end on 14 Dec 2026; ChatGPT is untested, so it stays "coming next".
+  it("puts Claude on the web first in the by-URL section: a FantasyRewind sign-in, no key, the URL, and the four steps", () => {
+    const urlSection = readme.slice(readme.indexOf("## Connect by URL (hosted)"), readme.indexOf("## Try it"));
+    const web = urlSection.indexOf("**Claude on the web** (a FantasyRewind sign-in, no key)");
+    expect(web).toBeGreaterThan(-1);
+    expect(web).toBeLessThan(urlSection.indexOf("**Claude Code**"));
+    const steps = urlSection.slice(web, urlSection.indexOf("**Claude Code**"));
+    expect(steps).toContain("Settings, then Connectors, and choose Add custom connector");
+    expect(steps).toContain("`https://api.fantasyrewind.ai/mcp`");
+    expect(steps).toContain("Choose Connect");
+    expect(steps).toContain("fantasyrewind.ai");
+    expect(steps).not.toMatch(/Bearer|YOUR_FANTASYREWIND_KEY/);
+  });
+
+  it("says ChatGPT is coming next, and never says Claude on the web is coming", () => {
+    expect(readme).toContain("**ChatGPT**: coming next.");
+    expect(readme).not.toMatch(/ChatGPT and Claude on the web/);
+    expect(readme).not.toMatch(/Claude on the web[^.\n]*(coming|not yet|next)/i);
+    // ChatGPT is named only as "coming next"
+    for (const line of readme.split("\n").filter((l) => /ChatGPT/.test(l))) expect(line).toMatch(/coming next/);
   });
 });
 

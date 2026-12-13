@@ -23,18 +23,31 @@ For example:
 - Which teams need a running back, and how much FAAB does each have left?
 - Is my lineup legal this week?
 
-Read-only, team names only. Hosted at `https://api.fantasyrewind.ai/mcp`; Claude Desktop and other stdio
-clients use this package. Setup, plans and more examples: https://fantasyrewind.ai/mcp
+Read-only, team names only. Hosted at `https://api.fantasyrewind.ai/mcp`; Claude on the web connects to it by
+URL with a FantasyRewind sign-in, and Claude Desktop and other stdio clients use this package. Setup, plans and
+more examples: https://fantasyrewind.ai/mcp
 
 Listed on the official MCP Registry as `ai.fantasyrewind/fantasyrewind`.
 
 ## Connect by URL (hosted)
 
 The hosted server speaks Streamable HTTP, so any client that can connect to a URL uses it directly, with
-no package to install. Send your key as `Authorization: Bearer YOUR_FANTASYREWIND_KEY`.
+no package to install. Claude on the web signs you in to FantasyRewind and needs no key. The other clients
+below send your key as `Authorization: Bearer YOUR_FANTASYREWIND_KEY`.
 
-You need two things: a key from Settings, AI assistants (https://fantasyrewind.ai/settings?section=assistants)
-and a paid plan (Pro, Premium or the Season Pass, see "Plans" below). A key reads only your own leagues.
+Either way you need a paid plan (Pro, Premium or the Season Pass, see "Plans" below). A connection reads only
+your own leagues.
+
+**Claude on the web** (a FantasyRewind sign-in, no key)
+
+1. In Claude (claude.ai), open Settings, then Connectors, and choose Add custom connector.
+2. Enter the URL `https://api.fantasyrewind.ai/mcp`.
+3. Choose Connect. Claude sends you to fantasyrewind.ai.
+4. Sign in to FantasyRewind if asked, then choose Allow.
+
+You can disconnect it at any time under Settings, AI assistants (https://fantasyrewind.ai/settings?section=assistants).
+
+For the clients below you also need a key from that same page. A key reads only your own leagues.
 
 **Claude Code**
 
@@ -78,8 +91,7 @@ way: URL `https://api.fantasyrewind.ai/mcp`, header `Authorization: Bearer YOUR_
 
 **Claude Desktop**: it starts local commands rather than connecting by URL, so it uses the npm package. See "Claude Desktop and other stdio clients" below.
 
-**ChatGPT and Claude on the web**: coming soon (OAuth). They will use the same URL and need no key and no
-package.
+**ChatGPT**: coming next.
 
 ## Try it
 
